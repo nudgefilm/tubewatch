@@ -1558,7 +1558,7 @@ const plans = [
     price: "무료",
     note: "신용카드 없이 바로 시작",
     features: ["채널 1개", "기본 분석 횟수 제공", "Channel Analysis", "Channel DNA 핵심 항목", "Action Plan P1 항목", "Next Trend 1순위 주제"],
-    cta: "무료로 시작하기",
+    cta: "기존 회원 이용하기",
     href: "/channels",
   },
   {
@@ -1567,7 +1567,7 @@ const plans = [
     price: "월 구독",
     note: "성장을 원하는 크리에이터",
     features: ["채널 복수 등록", "월 정기 분석 제공", "Channel Analysis 전체", "Channel DNA 전체", "Action Plan 전체", "Next Trend 전체 + 실행 힌트"],
-    cta: "성장 시작하기",
+    cta: "서비스 종료로 신규 구독 불가",
     href: "/billing",
   },
   {
@@ -1576,7 +1576,7 @@ const plans = [
     price: "월 구독",
     note: "진지하게 성장을 원하는 분",
     features: ["채널 더 많이 등록 가능", "월 분석 횟수 대폭 확대", "모든 기능 이용 가능", "원페이퍼 리포트 제공", "성장 전략 실행 플랜", "우선 지원"],
-    cta: "Pro로 시작하기",
+    cta: "서비스 종료로 신규 구독 불가",
     href: "/billing",
   },
 ];
@@ -1638,18 +1638,21 @@ function PlanCard({ plan, index, visible }: { plan: typeof plans[0]; index: numb
         </ul>
 
         {/* CTA */}
-        <a
-          href={plan.href}
-          className={`block w-full text-center py-2.5 text-sm font-medium rounded-lg transition-colors ${
-            isPro
-              ? "bg-orange-500 text-white hover:bg-orange-600"
-              : isFree
-              ? "border border-foreground/15 hover:bg-foreground/[0.04]"
-              : "bg-foreground/5 hover:bg-foreground/10"
-          }`}
-        >
-          {plan.cta}
-        </a>
+        {isFree ? (
+          <a
+            href={plan.href}
+            className="block w-full text-center py-2.5 text-sm font-medium rounded-lg transition-colors border border-foreground/15 hover:bg-foreground/[0.04]"
+          >
+            {plan.cta}
+          </a>
+        ) : (
+          <span
+            aria-disabled="true"
+            className="block w-full text-center py-2.5 text-sm font-medium rounded-lg bg-foreground/5 opacity-50 cursor-not-allowed"
+          >
+            {plan.cta}
+          </span>
+        )}
       </div>
     </div>
   );

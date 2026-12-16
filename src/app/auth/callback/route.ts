@@ -6,6 +6,7 @@ import {
 } from "@/lib/auth/safe-return-path";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { NEW_SIGNUP_BLOCKED, isJustCreatedAccount } from "@/lib/service/shutdown";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -32,6 +33,18 @@ export async function GET(request: Request) {
   if (sessionError || !sessionData.user) {
     console.error("[auth/callback] exchangeCodeForSession failed:", sessionError?.message, "| code:", sessionError?.code);
     return NextResponse.redirect(new URL(`/?authModal=1&authError=1`, url.origin));
+  }
+
+  // 서비스 종료: 신규 계정 생성 차단. 방금 생성된 계정은 세션을 끊고 계정을 제거한다.
+  // 기존 회원(created_at이 오래된 계정)의 로그인은 그대로 진행한다.
+  if (NEW_SIGNUP_BLOCKED && isJustCreatedAccount(sessionData.user.created_at)) {
+    console.warn("[auth/callback] new signup blocked (service shutdown):", sessionData.user.id);
+    await supabase.auth.signOut();
+    const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(sessionData.user.id);
+    if (deleteError) {
+      console.error("[auth/callback] failed to remove blocked new user:", deleteError.message);
+    }
+    return NextResponse.redirect(new URL(`/?authModal=1&signupClosed=1`, url.origin));
   }
 
   // 트리거 의존 없이 앱 레벨에서 직접 프로필 보장

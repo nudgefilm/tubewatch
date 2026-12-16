@@ -70,7 +70,7 @@ export function CtaSection() {
                     asChild
                   >
                     <a href="/channels">
-                      무료로 시작하기
+                      기존 회원 이용하기
                       <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
                     </a>
                   </Button>

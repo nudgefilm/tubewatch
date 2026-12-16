@@ -31,6 +31,11 @@ import {
   type CreditProductId,
 } from "@/components/billing/types";
 import { sendPaymentReceiptEmail } from "@/lib/email/resend";
+import {
+  NEW_PAYMENT_BLOCKED,
+  PAYMENT_CLOSED_MESSAGE,
+  SERVICE_CLOSED_CODE,
+} from "@/lib/service/shutdown";
 import { processEnterpriseEmailSend } from "@/lib/server/enterprise/processEnterpriseEmailSend";
 
 type ExistingSubRow = {
@@ -79,6 +84,14 @@ export async function POST(request: Request) {
   }
   if (type !== "subscription" && type !== "credit" && type !== "enterprise") {
     return NextResponse.json({ error: "type은 subscription, credit 또는 enterprise이어야 합니다." }, { status: 400 });
+  }
+
+  // 서비스 종료: 신규 구독·크레딧·컨설팅 결제 반영 차단 (PortOne 조회 이전에 거절)
+  if (NEW_PAYMENT_BLOCKED) {
+    return NextResponse.json(
+      { error: PAYMENT_CLOSED_MESSAGE, code: SERVICE_CLOSED_CODE },
+      { status: 403 }
+    );
   }
 
   const supabase = await createClient();

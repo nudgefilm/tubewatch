@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 
 import { GoogleLoginButton } from "./GoogleLoginButton";
 import { KakaoLoginButton } from "./KakaoLoginButton";
+import { SIGNUP_CLOSED_MESSAGE } from "@/lib/service/shutdown";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -13,9 +14,11 @@ interface AuthModalProps {
   returnToPath?: string | null;
   /** 이전 OAuth 시도 실패 여부 — 콜백 오류 후 모달을 다시 열 때 true */
   hasError?: boolean;
+  /** 서비스 종료로 신규 가입이 차단되어 돌아온 경우 true */
+  signupClosed?: boolean;
 }
 
-export function AuthModal({ isOpen, onClose, returnToPath = null, hasError = false }: AuthModalProps) {
+export function AuthModal({ isOpen, onClose, returnToPath = null, hasError = false, signupClosed = false }: AuthModalProps) {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -69,9 +72,18 @@ export function AuthModal({ isOpen, onClose, returnToPath = null, hasError = fal
               데이터는 알고 있습니다.
             </p>
             <p className="text-sm text-muted-foreground">
-              소셜 계정으로 계속하면 로그인 또는<br />첫 방문 시 자동으로 가입됩니다.
+              서비스 종료로 신규 가입은 중단되었습니다.<br />기존 회원만 로그인할 수 있습니다.
             </p>
           </div>
+
+          {signupClosed && (
+            <div
+              role="alert"
+              className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-400"
+            >
+              {SIGNUP_CLOSED_MESSAGE}
+            </div>
+          )}
 
           <div className="space-y-3">
             <KakaoLoginButton
@@ -89,7 +101,7 @@ export function AuthModal({ isOpen, onClose, returnToPath = null, hasError = fal
 
           {/* Terms Notice */}
           <p className="text-xs text-muted-foreground text-center mt-6 leading-relaxed">
-            계속하기를 누르면 TubeWatch의{" "}
+            로그인하면 TubeWatch의{" "}
             <a href="/terms" className="underline hover:text-foreground cursor-pointer">이용약관</a> 및{" "}
             <a href="/privacy" className="underline hover:text-foreground cursor-pointer">개인정보처리방침</a>에 동의하게 됩니다.
           </p>

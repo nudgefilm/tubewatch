@@ -21,6 +21,7 @@ import {
 } from "./types";
 import { readSelectedChannelIdFromStorage } from "@/lib/channels/selectedChannelStorage";
 import type { UserBillingStatus } from "@/lib/server/billing/getUserBillingStatus";
+import { NEW_PAYMENT_BLOCKED, PAYMENT_CLOSED_MESSAGE } from "@/lib/service/shutdown";
 
 // ─── Google Ads 구매 전환 이벤트 ──────────────────────────────────────────────
 
@@ -259,6 +260,10 @@ function SubscriptionPlanCard({
 
   async function handleSubscribe() {
     if (isLoading) return;
+    if (NEW_PAYMENT_BLOCKED) {
+      onPaymentError(PAYMENT_CLOSED_MESSAGE);
+      return;
+    }
     onPaymentStart();
     try {
       await handleSubscribePortOne();
@@ -393,10 +398,10 @@ function SubscriptionPlanCard({
                 <span className="text-muted-foreground/50">(전자상거래법 제17조)</span>
               </span>
             </label>
-            <Button className="mt-auto w-full" onClick={handleSubscribe} disabled={isLoading || !agreed}>
-              {getButtonLabel()}
+            <Button className="mt-auto w-full" onClick={handleSubscribe} disabled={NEW_PAYMENT_BLOCKED || isLoading || !agreed}>
+              {NEW_PAYMENT_BLOCKED ? "서비스 종료로 신규 구독 불가" : getButtonLabel()}
             </Button>
-            {!agreed && (
+            {!NEW_PAYMENT_BLOCKED && !agreed && (
               <p className="mt-1.5 text-center text-[10px] text-muted-foreground/50">
                 위 동의 후 결제가 가능합니다.
               </p>
@@ -472,6 +477,10 @@ function CreditProductCard({ product }: { product: (typeof CREDIT_PRODUCTS)[numb
 
   async function handlePurchase() {
     if (loading) return;
+    if (NEW_PAYMENT_BLOCKED) {
+      setError(PAYMENT_CLOSED_MESSAGE);
+      return;
+    }
     setError(null);
     setLoading(true);
     try {
@@ -505,9 +514,9 @@ function CreditProductCard({ product }: { product: (typeof CREDIT_PRODUCTS)[numb
           variant="outline"
           className="mt-auto w-full"
           onClick={handlePurchase}
-          disabled={loading}
+          disabled={NEW_PAYMENT_BLOCKED || loading}
         >
-          {loading ? "처리 중..." : "구매하기"}
+          {NEW_PAYMENT_BLOCKED ? "서비스 종료로 구매 불가" : loading ? "처리 중..." : "구매하기"}
         </Button>
         {error && (
           <p className="mt-2 text-xs text-red-600" role="alert">
@@ -560,6 +569,10 @@ function EnterpriseCard({ initialEmail, userChannels }: { initialEmail: string; 
   }, [modalOpen, paramChannelUrl]);
 
   async function handlePayment() {
+    if (NEW_PAYMENT_BLOCKED) {
+      setError(PAYMENT_CLOSED_MESSAGE);
+      return;
+    }
     if (!channelUrl.trim()) {
       setError("분석 대상 채널 URL을 입력해주세요.");
       return;
@@ -729,9 +742,9 @@ function EnterpriseCard({ initialEmail, userChannels }: { initialEmail: string; 
               <Button
                 className="w-full"
                 onClick={handlePayment}
-                disabled={loading}
+                disabled={NEW_PAYMENT_BLOCKED || loading}
               >
-                {loading ? "처리 중..." : `₩${plan.priceKrw.toLocaleString("ko-KR")} 결제하기`}
+                {NEW_PAYMENT_BLOCKED ? "서비스 종료로 신규 결제 불가" : loading ? "처리 중..." : `₩${plan.priceKrw.toLocaleString("ko-KR")} 결제하기`}
               </Button>
             </div>
           </div>
@@ -862,6 +875,15 @@ export default function BillingView({ initialData, channelCount, userEmail = "",
       </section>
 
       <div className="mx-auto max-w-5xl space-y-16 px-6 py-12 lg:px-12">
+        {NEW_PAYMENT_BLOCKED && (
+          <div
+            role="alert"
+            className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+          >
+            {PAYMENT_CLOSED_MESSAGE} 기존 결제의 확인·환불 문의는 고객센터로 접수해 주세요.
+          </div>
+        )}
+
         {/* 결제 상태 알림 배너 */}
         {returnState === "verifying" && (
           <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">

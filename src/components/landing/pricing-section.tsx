@@ -7,6 +7,7 @@ import {
   CREDIT_PRODUCTS,
   FREE_LIFETIME_ANALYSIS_LIMIT,
 } from "@/components/billing/types";
+import { SERVICE_SHUTDOWN_DATE_LABEL } from "@/lib/service/shutdown";
 
 const FREE_FEATURES = [
   `채널 1개`,
@@ -87,7 +88,7 @@ export function PricingSection() {
               href="/channels"
               className="block w-full border border-foreground/20 text-center py-2.5 text-sm font-medium hover:bg-foreground/[0.04] transition-colors"
             >
-              무료로 시작하기
+              기존 회원 이용하기
             </a>
           </div>
 
@@ -121,12 +122,12 @@ export function PricingSection() {
                 </li>
               ))}
             </ul>
-            <a
-              href="/billing"
-              className="block w-full border border-foreground/20 text-center py-2.5 text-sm font-medium hover:bg-foreground/[0.04] transition-colors"
+            <span
+              aria-disabled="true"
+              className="block w-full border border-foreground/20 text-center py-2.5 text-sm font-medium opacity-50 cursor-not-allowed"
             >
-              구독 시작하기
-            </a>
+              서비스 종료로 신규 구독 불가
+            </span>
           </div>
 
           {/* Pro */}
@@ -164,12 +165,12 @@ export function PricingSection() {
                 </li>
               ))}
             </ul>
-            <a
-              href="/billing"
-              className="block w-full bg-background text-foreground text-center py-2.5 text-sm font-medium hover:bg-background/90 transition-colors"
+            <span
+              aria-disabled="true"
+              className="block w-full bg-background text-foreground text-center py-2.5 text-sm font-medium opacity-50 cursor-not-allowed"
             >
-              구독 시작하기
-            </a>
+              서비스 종료로 신규 구독 불가
+            </span>
           </div>
         </div>
 
@@ -199,7 +200,7 @@ export function PricingSection() {
         </div>
 
         <p className="mt-4 text-xs text-muted-foreground/60 font-mono">
-          * 단건 크레딧은 무료 횟수 소진 후 구독 없이 추가 분석을 이용할 때 사용합니다.
+          * 서비스 종료({SERVICE_SHUTDOWN_DATE_LABEL})로 신규 구독 및 크레딧 구매는 중단되었습니다.
         </p>
       </div>
     </section>

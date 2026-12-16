@@ -28,6 +28,7 @@ export function Navigation({ bannerOffset = false }: { bannerOffset?: boolean } 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [oauthReturnPath, setOauthReturnPath] = useState<string | null>(null);
   const [authModalHasError, setAuthModalHasError] = useState(false);
+  const [signupClosedNotice, setSignupClosedNotice] = useState(false);
   /** lucide SVG는 SSR/클라이언트 DOM 차이로 hydration 불일치가 날 수 있어 마운트 후에만 렌더 */
   const [iconsMounted, setIconsMounted] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -109,6 +110,7 @@ export function Navigation({ bannerOffset = false }: { bannerOffset?: boolean } 
     const params = new URLSearchParams(window.location.search);
     const nextParam = params.get("next");
     const isAuthError = params.get("authError") === "1";
+    const isSignupClosed = params.get("signupClosed") === "1";
 
     if (nextParam) {
       setOauthReturnPath(getSafeOAuthReturnPath(nextParam));
@@ -116,11 +118,13 @@ export function Navigation({ bannerOffset = false }: { bannerOffset?: boolean } 
 
     if (params.get("authModal") === "1") {
       setAuthModalHasError(isAuthError);
+      setSignupClosedNotice(isSignupClosed);
       setIsAuthModalOpen(true);
       const url = new URL(window.location.href);
       url.searchParams.delete("authModal");
       url.searchParams.delete("next");
       url.searchParams.delete("authError");
+      url.searchParams.delete("signupClosed");
       const qs = url.searchParams.toString();
       window.history.replaceState(
         null,
@@ -270,7 +274,7 @@ export function Navigation({ bannerOffset = false }: { bannerOffset?: boolean } 
                   className={`bg-black hover:bg-neutral-800 text-white rounded-lg shadow-lg transition-all duration-500 cursor-pointer ${isScrolled ? "px-4 h-8 text-xs" : "px-5 h-9"}`}
                   onClick={() => setIsAuthModalOpen(true)}
                 >
-                  시작하기
+                  로그인
                 </Button>
               </>
             )}
@@ -358,7 +362,7 @@ export function Navigation({ bannerOffset = false }: { bannerOffset?: boolean } 
                 setIsAuthModalOpen(true);
               }}
             >
-              시작하기
+              로그인
             </Button>
           </div>
         </div>
@@ -367,9 +371,10 @@ export function Navigation({ bannerOffset = false }: { bannerOffset?: boolean } 
       {/* Auth Modal */}
       <AuthModal
         isOpen={isAuthModalOpen}
-        onClose={() => { setIsAuthModalOpen(false); setAuthModalHasError(false); }}
+        onClose={() => { setIsAuthModalOpen(false); setAuthModalHasError(false); setSignupClosedNotice(false); }}
         returnToPath={oauthReturnPath}
         hasError={authModalHasError}
+        signupClosed={signupClosedNotice}
       />
     </header>
   );

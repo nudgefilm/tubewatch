@@ -2,10 +2,23 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ensureAdminOrRedirect } from "@/lib/auth/is-admin";
 import { sendPaymentLinkEmail } from "@/lib/email/resend";
+import {
+  NEW_PAYMENT_BLOCKED,
+  PAYMENT_CLOSED_MESSAGE,
+  SERVICE_CLOSED_CODE,
+} from "@/lib/service/shutdown";
 
 export async function POST(request: Request) {
   try { await ensureAdminOrRedirect(); } catch {
     return NextResponse.json({ error: "권한이 없습니다." }, { status: 403 });
+  }
+
+  // 서비스 종료: 신규 결제 링크 발송 차단
+  if (NEW_PAYMENT_BLOCKED) {
+    return NextResponse.json(
+      { error: PAYMENT_CLOSED_MESSAGE, code: SERVICE_CLOSED_CODE },
+      { status: 403 }
+    );
   }
 
   const { inquiryId } = await request.json();
