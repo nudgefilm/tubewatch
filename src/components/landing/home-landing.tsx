@@ -8,11 +8,13 @@ import { PricingSection } from "./pricing-section";
 import { CtaSection } from "./cta-section";
 import { FooterSection } from "./footer-section";
 import { FloatingTubeTalk } from "./floating-tube-talk";
+import { ShutdownNotice } from "./shutdown-notice";
 
 export default function HomeLanding() {
   return (
     <main className="relative min-h-screen overflow-x-hidden noise-overlay">
-      <Navigation />
+      <ShutdownNotice />
+      <Navigation bannerOffset />
       <HeroSection />
       <FeaturesSection />
       <HowItWorksSection />

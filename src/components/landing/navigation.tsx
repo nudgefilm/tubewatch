@@ -21,7 +21,7 @@ const navLinks = [
   { name: "Next Trend", href: "/next-trend", description: "다음에 뭐 찍어?", loginRequired: true },
 ];
 
-export function Navigation() {
+export function Navigation({ bannerOffset = false }: { bannerOffset?: boolean } = {}) {
   const [storedChannelId, setStoredChannelId] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -137,9 +137,9 @@ export function Navigation() {
   return (
     <header
       className={`fixed z-50 transition-all duration-500 ${
-        isScrolled 
-          ? "top-4 left-4 right-4" 
-          : "top-0 left-0 right-0"
+        isScrolled
+          ? `${bannerOffset ? "top-14" : "top-4"} left-4 right-4`
+          : `${bannerOffset ? "top-10" : "top-0"} left-0 right-0`
       }`}
     >
       <nav 
