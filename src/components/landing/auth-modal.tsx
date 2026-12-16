@@ -5,7 +5,6 @@ import { X } from "lucide-react";
 
 import { GoogleLoginButton } from "./GoogleLoginButton";
 import { KakaoLoginButton } from "./KakaoLoginButton";
-import { SIGNUP_CLOSED_MESSAGE } from "@/lib/service/shutdown";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -14,11 +13,9 @@ interface AuthModalProps {
   returnToPath?: string | null;
   /** 이전 OAuth 시도 실패 여부 — 콜백 오류 후 모달을 다시 열 때 true */
   hasError?: boolean;
-  /** 서비스 종료로 신규 가입이 차단되어 돌아온 경우 true */
-  signupClosed?: boolean;
 }
 
-export function AuthModal({ isOpen, onClose, returnToPath = null, hasError = false, signupClosed = false }: AuthModalProps) {
+export function AuthModal({ isOpen, onClose, returnToPath = null, hasError = false }: AuthModalProps) {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -75,15 +72,6 @@ export function AuthModal({ isOpen, onClose, returnToPath = null, hasError = fal
               서비스 종료로 신규 가입은 중단되었습니다.<br />기존 회원만 로그인할 수 있습니다.
             </p>
           </div>
-
-          {signupClosed && (
-            <div
-              role="alert"
-              className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-400"
-            >
-              {SIGNUP_CLOSED_MESSAGE}
-            </div>
-          )}
 
           <div className="space-y-3">
             <KakaoLoginButton
